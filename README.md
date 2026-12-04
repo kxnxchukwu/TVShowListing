@@ -2,6 +2,8 @@
 
 See what's on TV today in the UK and Ireland, find any show, browse its episodes season by season and save your favourites. Show data comes from the [TVMaze API](https://www.tvmaze.com/api).
 
+**Live: [episodic.kenechukwu.dev](https://episodic.kenechukwu.dev/)**
+
 ## Features
 
 - **On TV today:** today's UK and Ireland schedule in one list, in air-time order. News and talk shows are left out so series aren't crowded out.
@@ -17,7 +19,7 @@ See what's on TV today in the UK and Ireland, find any show, browse its episodes
 - React Router 7
 - TanStack Query for API data, Zustand for favourites (saved in localStorage)
 - Tailwind CSS v4
-- Vitest and Testing Library
+- Vitest and Testing Library, plus Playwright for browser tests
 - ESLint and Prettier, checked in CI by GitHub Actions
 
 ## Running it
@@ -35,6 +37,7 @@ Other scripts:
 | ---------------------- | ------------------------------ |
 | `npm test`             | Run the tests once             |
 | `npm run test:watch`   | Run the tests on every change  |
+| `npm run test:e2e`     | Run the Playwright tests       |
 | `npm run build`        | Type-check and build to `dist` |
 | `npm run preview`      | Serve the production build     |
 | `npm run typecheck`    | Type-check only                |
@@ -46,7 +49,14 @@ Other scripts:
 
 The tests render the whole app in jsdom and replace `fetch` with canned TVMaze responses, so they don't need a network connection. They cover the home schedule, search, season switching, favourites, error and retry states, and the 404 page. Pure helpers such as the schedule merging and year ranges have their own unit tests.
 
-CI runs formatting, lint, type check, tests and a build on every pull request and every push to `master`.
+The Playwright tests in `e2e/` run the production build in Chromium, at desktop size and on a phone-sized screen. TVMaze is mocked there too. They check what jsdom can't, such as the phone layout, direct links, reloading, and favourites surviving a reload. The first run needs a browser:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+CI runs formatting, lint, type check, unit tests and a build, and the Playwright tests as a separate job, on every pull request and every push to `master`.
 
 ## Deploying
 
@@ -62,4 +72,5 @@ src/
   stores/      Favourites (Zustand, persisted)
   lib/         Text helpers
   test/        Test setup, fixtures and a render helper
+e2e/           Playwright browser tests
 ```
