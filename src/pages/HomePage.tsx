@@ -14,7 +14,10 @@ const HomePage = () => {
       ) : isPending || !schedule ? (
         <StatusMessage kind="loading" message="Loading today's schedule…" />
       ) : schedule.length === 0 ? (
-        <StatusMessage kind="empty" message="Nothing is scheduled in the UK or Ireland today." />
+        <StatusMessage
+          kind="empty"
+          message="No series or entertainment shows are scheduled in the UK or Ireland today."
+        />
       ) : (
         <EpisodeList
           showShowName

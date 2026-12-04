@@ -5,10 +5,17 @@ import type { ScheduledEpisode } from './tvmaze';
 /** UK and Ireland share a time zone, so their air times can go in one list. */
 export const SCHEDULE_COUNTRIES = ['GB', 'IE'] as const;
 
-/** Combine several countries' schedules, listing each episode once, in air-time order. */
+/** Show types left out of "On TV today": daily bulletins and chat shows crowd out series. */
+export const HIDDEN_SHOW_TYPES: readonly string[] = ['News', 'Talk Show'];
+
+/**
+ * Combine several countries' schedules into one list: each episode once,
+ * hidden show types left out, in air-time order.
+ */
 export function mergeSchedules(schedules: ScheduledEpisode[][]): ScheduledEpisode[] {
   const byId = new Map<number, ScheduledEpisode>();
   for (const episode of schedules.flat()) {
+    if (HIDDEN_SHOW_TYPES.includes(episode.show.type)) continue;
     if (!byId.has(episode.id)) byId.set(episode.id, episode);
   }
   return [...byId.values()].sort(
