@@ -1,21 +1,16 @@
-import { useContext } from 'react';
 import EpisodeList from '../Components/EpisodeList';
-import { Store } from '../Store';
-import { toggleFavAction } from '../Actions';
-import { IFaveProps } from '../interfaces';
+import { useFavourites } from '../stores/favourites';
 
 const FavPage = () => {
-  const { state, dispatch } = useContext(Store);
-  const props: IFaveProps = {
-    episodes: state.favourites,
-    store: { state, dispatch },
-    toggleFavAction,
-    favourites: state.favourites,
-  };
+  const favourites = useFavourites((state) => state.favourites);
+
+  if (favourites.length === 0) {
+    return <p>No favourites yet. Tap Favourite on any episode to save it here.</p>;
+  }
 
   return (
     <section className="episode-layout">
-      <EpisodeList {...props} />
+      <EpisodeList episodes={favourites} />
     </section>
   );
 };

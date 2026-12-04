@@ -2,15 +2,17 @@ import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import Header from './Components/Header';
-import { StoreProvider } from './Store';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import HomePage from './Pages/Homepage';
 import FavPage from './Pages/FavPage';
 import { BrowserRouter, Routes, Route } from 'react-router';
 
+const queryClient = new QueryClient();
+
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(
-  <StoreProvider>
-    <StrictMode>
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Header />
         <Routes>
@@ -18,6 +20,6 @@ root.render(
           <Route path="/faves" element={<FavPage />} />
         </Routes>
       </BrowserRouter>
-    </StrictMode>
-  </StoreProvider>,
+    </QueryClientProvider>
+  </StrictMode>,
 );

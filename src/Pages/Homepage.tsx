@@ -1,29 +1,32 @@
-import { useContext, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import EpisodeList from '../Components/EpisodeList';
-import { Store } from '../Store';
-import { IEpisodeProps } from '../interfaces';
-import { fetchDataAction, toggleFavAction } from '../Actions';
+import { showByNameQuery } from '../api/queries';
 
 const HomePage = () => {
-  const { state, dispatch } = useContext(Store);
+  const { data: show, isPending, isError, refetch } = useQuery(showByNameQuery('girls'));
 
-  useEffect(() => {
-    if (state.episodes.length === 0) fetchDataAction(dispatch);
-  }, [state.episodes.length, dispatch]);
+  if (isPending) return <p role="status">Loading episodes…</p>;
 
-  const props: IEpisodeProps = {
-    episodes: state.episodes,
-    store: { state, dispatch },
-    toggleFavAction,
-    favourites: state.favourites,
-  };
+  if (isError) {
+    return (
+      <div role="alert">
+        <p>Something went wrong while loading the episodes.</p>
+        <button type="button" onClick={() => refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  const episodes = show._embedded.episodes.map((episode) => ({
+    ...episode,
+    show: { id: show.id, name: show.name },
+  }));
 
   return (
-    <>
-      <section className="episode-layout">
-        <EpisodeList {...props} />
-      </section>
-    </>
+    <section className="episode-layout">
+      <EpisodeList episodes={episodes} />
+    </section>
   );
 };
 
