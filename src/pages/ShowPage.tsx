@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'react-router';
 import EpisodeList from '../components/EpisodeList';
@@ -18,6 +19,48 @@ const seasonButtonClass = (selected: boolean) =>
       ? 'border-accent bg-accent text-on-accent'
       : 'border-line-strong bg-surface text-ink-soft hover:text-ink'
   }`;
+
+interface SeasonButtonsProps {
+  seasons: number[];
+  selected: number;
+  onSelect: (season: number) => void;
+}
+
+/** A row of season buttons. On phones the row scrolls sideways, so the selected one is kept in view. */
+const SeasonButtons = ({ seasons, selected, onSelect }: SeasonButtonsProps) => {
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const button = row?.querySelector('[aria-pressed="true"]');
+    if (!row || !button) return;
+    // Centre the button by scrolling the row only, never the page.
+    const rowBox = row.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    row.scrollLeft += buttonBox.left - rowBox.left - (rowBox.width - buttonBox.width) / 2;
+  }, [selected]);
+
+  return (
+    <div
+      ref={rowRef}
+      role="group"
+      aria-label="Seasons"
+      className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+    >
+      {seasons.map((number) => (
+        <button
+          key={number}
+          type="button"
+          aria-pressed={number === selected}
+          onClick={() => onSelect(number)}
+          className={seasonButtonClass(number === selected)}
+        >
+          Season {number}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 const ShowPage = () => {
   const { id } = useParams();
@@ -138,23 +181,7 @@ const ShowPage = () => {
                 />
               </div>
             ) : (
-              <div
-                role="group"
-                aria-label="Seasons"
-                className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
-              >
-                {seasons.map((number) => (
-                  <button
-                    key={number}
-                    type="button"
-                    aria-pressed={number === season}
-                    onClick={() => selectSeason(number)}
-                    className={seasonButtonClass(number === season)}
-                  >
-                    Season {number}
-                  </button>
-                ))}
-              </div>
+              <SeasonButtons seasons={seasons} selected={season} onSelect={selectSeason} />
             )}
             <p className="text-sm text-ink-muted">
               {seasonEpisodes.length} {seasonEpisodes.length === 1 ? 'episode' : 'episodes'}

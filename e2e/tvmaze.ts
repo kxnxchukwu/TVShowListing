@@ -26,6 +26,7 @@ const episode = (id: number, season: number, number: number, name: string) => ({
 });
 
 export const slowHorses = show(1, 'Slow Horses');
+export const longRunner = show(3, 'Taskmaster');
 export const bulletin = show(2, 'Evening Bulletin', { type: 'News' });
 
 const routes: Record<string, unknown> = {
@@ -43,6 +44,14 @@ const routes: Record<string, unknown> = {
         episode(12, 1, 2, 'Work Drinks'),
         episode(21, 2, 1, 'Last Stop'),
       ],
+    },
+  },
+  '/shows/3?embed=episodes': {
+    ...longRunner,
+    _embedded: {
+      episodes: Array.from({ length: 8 }, (_, index) =>
+        episode(300 + index, index + 1, 1, `Series ${index + 1} opener`),
+      ),
     },
   },
 };

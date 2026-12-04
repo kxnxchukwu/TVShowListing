@@ -4,6 +4,11 @@ See what's on TV today in the UK and Ireland, find any show, browse its episodes
 
 **Live: [episodic.kenechukwu.dev](https://episodic.kenechukwu.dev/)**
 
+<p>
+  <img src="docs/desktop.webp" width="70%" alt="Episodic on a desktop: the On TV today page, a grid of episode cards with show posters, air times and heart buttons">
+  <img src="docs/phone.webp" width="26%" alt="Episodic on a phone: the same page as a list of compact episode rows under a header with search">
+</p>
+
 ## Features
 
 - **On TV today:** today's UK and Ireland schedule in one list, in air-time order. News and talk shows are left out so series aren't crowded out.

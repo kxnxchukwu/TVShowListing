@@ -99,6 +99,17 @@ test.describe('layout', () => {
     }
   });
 
+  test('the selected season button is scrolled into view', async ({ page }) => {
+    // A running show opens on its latest season, the last button in the row.
+    await page.goto('/shows/3');
+    const selected = page.getByRole('button', { name: 'Season 8' });
+
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await expect(selected).toBeInViewport({ ratio: 1 });
+    // Only the row scrolls, not the page.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
   test('nothing is wider than the screen', async ({ page }) => {
     await page.goto('/shows/1');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
