@@ -3,13 +3,18 @@ import { persist } from 'zustand/middleware';
 import type { Episode, Show } from '../api/tvmaze';
 
 /** A saved episode, with enough of its show to display it without another request. */
+export type FavouriteShow = Pick<Show, 'id' | 'name'> & {
+  /** The show's poster, used when the episode has no image. Missing on favourites saved before it was added. */
+  image?: Show['image'];
+};
+
 export interface FavouriteEpisode extends Episode {
-  show: Pick<Show, 'id' | 'name'>;
+  show: FavouriteShow;
 }
 
 interface FavouritesState {
   favourites: FavouriteEpisode[];
-  toggleFavourite: (episode: Episode, show: Pick<Show, 'id' | 'name'>) => void;
+  toggleFavourite: (episode: Episode, show: FavouriteShow) => void;
 }
 
 export const useFavourites = create<FavouritesState>()(
@@ -31,7 +36,7 @@ export const useFavourites = create<FavouritesState>()(
                   runtime: episode.runtime,
                   summary: episode.summary,
                   image: episode.image,
-                  show: { id: show.id, name: show.name },
+                  show: { id: show.id, name: show.name, image: show.image ?? null },
                 },
               ],
         })),
