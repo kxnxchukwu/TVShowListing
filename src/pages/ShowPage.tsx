@@ -32,7 +32,9 @@ const ShowPage = () => {
   const episodes = show._embedded.episodes;
   const seasons = [...new Set(episodes.map((episode) => episode.season))].sort((a, b) => a - b);
   const requested = Number(searchParams.get('season'));
-  const season = seasons.includes(requested) ? requested : (seasons[0] ?? 1);
+  // Running shows open on their latest season, finished ones on the first.
+  const defaultSeason = (show.status === 'Running' ? seasons.at(-1) : seasons[0]) ?? 1;
+  const season = seasons.includes(requested) ? requested : defaultSeason;
   const seasonEpisodes = episodes
     .filter((episode) => episode.season === season)
     .map((episode) => ({ ...episode, show: { id: show.id, name: show.name } }));
@@ -50,7 +52,7 @@ const ShowPage = () => {
           <h1>{show.name}</h1>
           <p className="show-meta">
             {[
-              yearRange(show.premiered, show.ended),
+              yearRange(show),
               `${seasons.length} ${seasons.length === 1 ? 'season' : 'seasons'}`,
               ...show.genres,
             ]

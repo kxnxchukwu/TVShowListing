@@ -20,6 +20,7 @@ const HomePage = () => {
           showShowName
           episodes={schedule.map(({ show, ...episode }) => ({
             ...episode,
+            scheduledAt: episode.airtime,
             show: { id: show.id, name: show.name },
           }))}
         />

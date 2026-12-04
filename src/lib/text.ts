@@ -10,9 +10,20 @@ export function episodeLabel(season: number, number: number | null): string {
   return `S${season} · ${number === null ? 'Special' : `E${number}`}`;
 }
 
-/** "2019–2022", "2019–" for a show still running, or "" when unknown. */
-export function yearRange(premiered: string | null, ended: string | null): string {
-  if (!premiered) return '';
-  const start = premiered.slice(0, 4);
-  return ended ? (ended.startsWith(start) ? start : `${start}–${ended.slice(0, 4)}`) : `${start}–`;
+/**
+ * "2019–2022", "2019–" for a show still running, "2019" for one that ended
+ * without an end date, or "" when unknown.
+ */
+export function yearRange(show: {
+  premiered: string | null;
+  ended: string | null;
+  status: string;
+}): string {
+  if (!show.premiered) return '';
+  const start = show.premiered.slice(0, 4);
+  if (show.ended) {
+    const end = show.ended.slice(0, 4);
+    return end === start ? start : `${start}–${end}`;
+  }
+  return show.status === 'Ended' ? start : `${start}–`;
 }

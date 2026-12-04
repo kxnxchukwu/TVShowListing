@@ -11,6 +11,7 @@ export interface Show {
   genres: string[];
   premiered: string | null;
   ended: string | null;
+  status: string;
   summary: string | null;
   image: TvmazeImage | null;
   rating: { average: number | null };

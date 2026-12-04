@@ -4,8 +4,8 @@ import type { FavouriteEpisode } from '../stores/favourites';
 import { useFavourites, useIsFavourite } from '../stores/favourites';
 
 export interface EpisodeListItem extends FavouriteEpisode {
-  /** "20:00", for schedule listings. */
-  airtime?: string;
+  /** "20:00", shown only in schedule listings. */
+  scheduledAt?: string;
 }
 
 interface EpisodeListProps {
@@ -31,7 +31,7 @@ const EpisodeCard = ({
       ) : (
         <div className="episode-image-missing">No image available</div>
       )}
-      {episode.airtime && <p className="episode-airtime">{episode.airtime}</p>}
+      {episode.scheduledAt && <p className="episode-airtime">{episode.scheduledAt}</p>}
       {showShowName && (
         <p className="episode-show">
           <Link to={`/shows/${episode.show.id}`}>{episode.show.name}</Link>

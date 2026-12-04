@@ -42,9 +42,7 @@ const SearchPage = () => {
                 <span className="show-name">{show.name}</span>
               </Link>
               <p className="show-meta">
-                {[yearRange(show.premiered, show.ended), ...show.genres]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {[yearRange(show), ...show.genres].filter(Boolean).join(' · ')}
               </p>
             </li>
           ))}
