@@ -4,6 +4,8 @@ node_modules
 # build output
 dist
 coverage
+playwright-report
+test-results
 
 # misc
 .DS_Store
