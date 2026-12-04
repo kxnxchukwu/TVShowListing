@@ -5,7 +5,7 @@ const PageHeading = ({ children, aside }: { children: ReactNode; aside?: ReactNo
     <h1 className="font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
       {children}
     </h1>
-    {aside && <p className="text-sm text-ink-muted">{aside}</p>}
+    {aside && <div className="text-sm text-ink-muted">{aside}</div>}
   </div>
 );
 

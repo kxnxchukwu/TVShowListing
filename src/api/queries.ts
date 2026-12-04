@@ -24,9 +24,9 @@ export const showByNameQuery = (name: string) =>
     staleTime: HOUR,
   });
 
-export const scheduleQuery = (country: string) =>
+export const scheduleQuery = (country: string, date: string) =>
   queryOptions({
-    queryKey: ['schedule', country],
-    queryFn: ({ signal }) => getSchedule(country, signal),
+    queryKey: ['schedule', country, date],
+    queryFn: ({ signal }) => getSchedule(country, date, signal),
     staleTime: HOUR,
   });
