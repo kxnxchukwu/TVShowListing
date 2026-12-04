@@ -36,7 +36,10 @@ export interface ShowWithEpisodes extends Show {
 
 /** An episode from the schedule endpoint, which embeds its show. */
 export interface ScheduledEpisode extends Episode {
+  /** Clock time in the network's own time zone, such as "20:00". */
   airtime: string;
+  /** The exact moment it airs, such as "2026-12-04T20:00:00+00:00". */
+  airstamp: string;
   show: Show;
 }
 
@@ -81,9 +84,16 @@ export function findShowWithEpisodes(
 }
 
 /**
- * Episodes airing on TV today in one country.
- * `country` is an ISO 3166-1 code such as "GB" or "US".
+ * Episodes airing on TV in one country on one day.
+ * `country` is an ISO 3166-1 code such as "GB" or "US"; `date` is "YYYY-MM-DD".
  */
-export function getSchedule(country: string, signal?: AbortSignal): Promise<ScheduledEpisode[]> {
-  return get(`/schedule?country=${encodeURIComponent(country)}`, signal);
+export function getSchedule(
+  country: string,
+  date: string,
+  signal?: AbortSignal,
+): Promise<ScheduledEpisode[]> {
+  return get(
+    `/schedule?country=${encodeURIComponent(country)}&date=${encodeURIComponent(date)}`,
+    signal,
+  );
 }

@@ -1,23 +1,52 @@
+import { useSearchParams } from 'react-router';
 import EpisodeList from '../components/EpisodeList';
 import PageHeading from '../components/PageHeading';
+import SelectField from '../components/SelectField';
 import StatusMessage from '../components/StatusMessage';
 import { EpisodeGridSkeleton } from '../components/Skeletons';
 import { TvIcon } from '../components/icons';
-import { useTodaySchedule } from '../api/schedule';
+import { DEFAULT_REGION, SCHEDULE_REGIONS, findRegion, useSchedule } from '../api/schedule';
+import { usePreferences } from '../stores/preferences';
+import { formatCalendarDate, formatClockTime, useCalendarDate } from '../lib/time';
 
-const today = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-}).format(new Date());
+const regionOptions = SCHEDULE_REGIONS.map((region) => ({ value: region.id, label: region.name }));
 
 const HomePage = () => {
-  const { data: schedule, isPending, isError, refetch } = useTodaySchedule();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const savedRegionId = usePreferences((state) => state.regionId);
+  const setSavedRegionId = usePreferences((state) => state.setRegionId);
+  // A shared link's country wins, then the last one picked here, then the UK.
+  const region =
+    findRegion(searchParams.get('country')) ?? findRegion(savedRegionId) ?? DEFAULT_REGION;
+  const date = useCalendarDate(region.timeZone);
+  const { data: schedule, isPending, isError, refetch } = useSchedule(region, date);
+
+  const chooseRegion = (id: string) => {
+    setSavedRegionId(id);
+    setSearchParams({ country: id }, { replace: true });
+  };
 
   return (
     <>
-      <title>Episodic: on TV today</title>
-      <PageHeading aside={`UK and Ireland · ${today}`}>On TV today</PageHeading>
+      <title>{`Episodic: on TV today in ${region.name}`}</title>
+      <PageHeading
+        aside={
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <SelectField
+              id="region-select"
+              label="Country"
+              value={region.id}
+              options={regionOptions}
+              onChange={chooseRegion}
+            />
+            <span>
+              {formatCalendarDate(date)} · {region.timeZoneName}
+            </span>
+          </div>
+        }
+      >
+        On TV today
+      </PageHeading>
       {isError ? (
         <StatusMessage
           kind="error"
@@ -32,14 +61,18 @@ const HomePage = () => {
           kind="empty"
           icon={<TvIcon size={30} />}
           title="Nothing on today"
-          message="No series or entertainment shows are scheduled in the UK or Ireland today. Try searching for a show instead."
+          message={
+            region.limitedListings
+              ? `TVMaze only lists a few shows a day in ${region.name}, and none of them are on today. Try another country, or search for a show instead.`
+              : `No series or entertainment shows are scheduled in ${region.name} today. Try searching for a show instead.`
+          }
         />
       ) : (
         <EpisodeList
           showShowName
-          episodes={schedule.map(({ show, ...episode }) => ({
+          episodes={schedule.map(({ show, airstamp, ...episode }) => ({
             ...episode,
-            scheduledAt: episode.airtime,
+            scheduledAt: formatClockTime(airstamp, region.timeZone),
             show: { id: show.id, name: show.name, image: show.image },
           }))}
         />

@@ -1,6 +1,6 @@
 # Episodic
 
-See what's on TV today in the UK and Ireland, find any show, browse its episodes season by season and save your favourites. Show data comes from the [TVMaze API](https://www.tvmaze.com/api).
+See what's on TV today in the UK and Ireland and other countries, find any show, browse its episodes season by season and save your favourites. Show data comes from the [TVMaze API](https://www.tvmaze.com/api).
 
 **Live: [episodic.kenechukwu.dev](https://episodic.kenechukwu.dev/)**
 
@@ -11,7 +11,7 @@ See what's on TV today in the UK and Ireland, find any show, browse its episodes
 
 ## Features
 
-- **On TV today:** today's UK and Ireland schedule in one list, in air-time order. News and talk shows are left out so series aren't crowded out.
+- **On TV today:** today's schedule for the UK and Ireland, the US, Canada, Australia or Japan, in that country's own time and in the order shows air. "Today" is worked out in the country's time zone, so Sydney can be a day ahead of London. The chosen country is remembered and kept in the URL. News and talk shows are left out so series aren't crowded out.
 - **Search:** find a show by name and open it from a grid of posters.
 - **Show pages:** poster, years, rating, genres and summary, with episodes by season. Running shows open on their latest season, and the season is kept in the URL so links can be shared.
 - **Favourites:** heart any episode to save it. Favourites are kept in the browser's local storage, so there's no account to make.
