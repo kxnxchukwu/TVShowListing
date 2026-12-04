@@ -1,9 +1,8 @@
-import { useContext } from 'react';
-import { Store } from '../Store';
+import { useFavourites } from '../stores/favourites';
 import { Link } from 'react-router';
 
 const Header = () => {
-  const { state } = useContext(Store);
+  const favouriteCount = useFavourites((state) => state.favourites.length);
   return (
     <>
       <header className="header">
@@ -14,7 +13,7 @@ const Header = () => {
         <div>
           <Link to="/">Home</Link>
           <Link to="/faves">
-            <h3>{`You have ${state.favourites.length} Favourites`}</h3>
+            <h3>{`You have ${favouriteCount} Favourites`}</h3>
           </Link>
         </div>
       </header>
