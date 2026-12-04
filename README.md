@@ -9,7 +9,8 @@ Find a TV show, browse its episodes season by season and save your favourites. S
 - React 19 and TypeScript (strict)
 - Vite
 - React Router 7
-- State with `useReducer` and Context
+- TanStack Query for API data, Zustand for favourites (saved in localStorage)
+- Tailwind CSS v4
 - ESLint and Prettier
 
 ## Running it
