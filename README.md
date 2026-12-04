@@ -1,12 +1,33 @@
-# TV Show Listing App
+# Episodic
 
-This web application uses the TVMaze API to get data on a particular TV Show. I used this project to accumulate experience with TypeScript, React Hooks
+Find a TV show, browse its episodes season by season and save your favourites. Show data comes from the [TVMaze API](https://www.tvmaze.com/api).
 
-### Technologies
-- **React**
-- **TypeScript**
-- **React Hooks - useContext, useReducer, useEffect**
-- **TVMaze API**
+> Work in progress: the app is being rebuilt with a new design, show search and an "On TV today" home page.
 
+## Tech
 
-![screenshot of main app](https://res.cloudinary.com/kxnxchukwu/image/upload/v1653087545/1_bcr8kr.png)
+- React 19 and TypeScript (strict)
+- Vite
+- React Router 7
+- State with `useReducer` and Context
+- ESLint and Prettier
+
+## Running it
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Other scripts:
+
+| Script                 | What it does                   |
+| ---------------------- | ------------------------------ |
+| `npm run build`        | Type-check and build to `dist` |
+| `npm run preview`      | Serve the production build     |
+| `npm run typecheck`    | Type-check only                |
+| `npm run lint`         | Run ESLint                     |
+| `npm run format`       | Format files with Prettier     |
+| `npm run format:check` | Check formatting               |
