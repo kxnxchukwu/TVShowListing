@@ -1,4 +1,4 @@
-import React from 'react';
+import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import Header from './Components/Header';
@@ -10,7 +10,7 @@ import { BrowserRouter, Routes, Route } from 'react-router';
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(
   <StoreProvider>
-    <React.StrictMode>
+    <StrictMode>
       <BrowserRouter>
         <Header />
         <Routes>
@@ -18,6 +18,6 @@ root.render(
           <Route path="/faves" element={<FavPage />} />
         </Routes>
       </BrowserRouter>
-    </React.StrictMode>
+    </StrictMode>
   </StoreProvider>,
 );

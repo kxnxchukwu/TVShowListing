@@ -1,12 +1,11 @@
-import React from 'react';
+import { useContext } from 'react';
+import EpisodeList from '../Components/EpisodeList';
 import { Store } from '../Store';
 import { toggleFavAction } from '../Actions';
 import { IFaveProps } from '../interfaces';
 
-const EpisodeList = React.lazy(() => import('../Components/EpisodeList'));
-
 const FavPage = () => {
-  const { state, dispatch } = React.useContext(Store);
+  const { state, dispatch } = useContext(Store);
   const props: IFaveProps = {
     episodes: state.favourites,
     store: { state, dispatch },
@@ -15,17 +14,9 @@ const FavPage = () => {
   };
 
   return (
-    <React.Suspense
-      fallback={
-        <div>
-          <h1>Loading...</h1>
-        </div>
-      }
-    >
-      <section className="episode-layout">
-        <EpisodeList {...props} />
-      </section>
-    </React.Suspense>
+    <section className="episode-layout">
+      <EpisodeList {...props} />
+    </section>
   );
 };
 

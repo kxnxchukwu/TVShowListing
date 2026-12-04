@@ -1,4 +1,4 @@
-import React from 'react';
+import { createContext, useReducer, type ReactNode } from 'react';
 import { IState, IAction, Dispatch } from './interfaces';
 
 const initialState: IState = {
@@ -6,7 +6,7 @@ const initialState: IState = {
   favourites: [],
 };
 
-export const Store = React.createContext<{ state: IState; dispatch: Dispatch }>({
+export const Store = createContext<{ state: IState; dispatch: Dispatch }>({
   state: initialState,
   dispatch: () => {},
 });
@@ -24,7 +24,7 @@ const reducer = (state: IState, action: IAction): IState => {
   }
 };
 
-export const StoreProvider = (props: { children: React.ReactNode }) => {
-  const [state, dispatch] = React.useReducer(reducer, initialState);
+export const StoreProvider = (props: { children: ReactNode }) => {
+  const [state, dispatch] = useReducer(reducer, initialState);
   return <Store.Provider value={{ state, dispatch }}>{props.children}</Store.Provider>;
 };

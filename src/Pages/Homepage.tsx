@@ -1,14 +1,13 @@
-import React from 'react';
+import { useContext, useEffect } from 'react';
+import EpisodeList from '../Components/EpisodeList';
 import { Store } from '../Store';
 import { IEpisodeProps } from '../interfaces';
 import { fetchDataAction, toggleFavAction } from '../Actions';
 
-const EpisodeList = React.lazy(() => import('../Components/EpisodeList'));
-
 const HomePage = () => {
-  const { state, dispatch } = React.useContext(Store);
+  const { state, dispatch } = useContext(Store);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (state.episodes.length === 0) fetchDataAction(dispatch);
   }, [state.episodes.length, dispatch]);
 
@@ -21,17 +20,9 @@ const HomePage = () => {
 
   return (
     <>
-      <React.Suspense
-        fallback={
-          <div>
-            <h1>Loading...</h1>
-          </div>
-        }
-      >
-        <section className="episode-layout">
-          <EpisodeList {...props} />
-        </section>
-      </React.Suspense>
+      <section className="episode-layout">
+        <EpisodeList {...props} />
+      </section>
     </>
   );
 };

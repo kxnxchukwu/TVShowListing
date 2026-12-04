@@ -1,9 +1,9 @@
-import React from 'react';
+import { useContext } from 'react';
 import { Store } from '../Store';
 import { Link } from 'react-router';
 
 const Header = () => {
-  const { state } = React.useContext(Store);
+  const { state } = useContext(Store);
   return (
     <>
       <header className="header">
