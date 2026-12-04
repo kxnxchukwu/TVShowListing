@@ -1,8 +1,14 @@
 # Episodic
 
-Find a TV show, browse its episodes season by season and save your favourites. Show data comes from the [TVMaze API](https://www.tvmaze.com/api).
+See what's on TV today in the UK and Ireland, find any show, browse its episodes season by season and save your favourites. Show data comes from the [TVMaze API](https://www.tvmaze.com/api).
 
-> Work in progress: the app is being rebuilt with a new design, show search and an "On TV today" home page.
+## Features
+
+- **On TV today:** today's UK and Ireland schedule in one list, in air-time order. News and talk shows are left out so series aren't crowded out.
+- **Search:** find a show by name and open it from a grid of posters.
+- **Show pages:** poster, years, rating, genres and summary, with episodes by season. Running shows open on their latest season, and the season is kept in the URL so links can be shared.
+- **Favourites:** heart any episode to save it. Favourites are kept in the browser's local storage, so there's no account to make.
+- **Phone layout, loading screens and error states:** the layout works down to small phones. Placeholder cards show while data loads, and errors come with a "Try again" button.
 
 ## Tech
 
@@ -11,11 +17,12 @@ Find a TV show, browse its episodes season by season and save your favourites. S
 - React Router 7
 - TanStack Query for API data, Zustand for favourites (saved in localStorage)
 - Tailwind CSS v4
-- ESLint and Prettier
+- Vitest and Testing Library
+- ESLint and Prettier, checked in CI by GitHub Actions
 
 ## Running it
 
-Requires Node.js 20 or newer.
+Requires Node.js 22.22 or newer (see `.nvmrc`).
 
 ```bash
 npm install
@@ -26,9 +33,33 @@ Other scripts:
 
 | Script                 | What it does                   |
 | ---------------------- | ------------------------------ |
+| `npm test`             | Run the tests once             |
+| `npm run test:watch`   | Run the tests on every change  |
 | `npm run build`        | Type-check and build to `dist` |
 | `npm run preview`      | Serve the production build     |
 | `npm run typecheck`    | Type-check only                |
 | `npm run lint`         | Run ESLint                     |
 | `npm run format`       | Format files with Prettier     |
 | `npm run format:check` | Check formatting               |
+
+## Tests
+
+The tests render the whole app in jsdom and replace `fetch` with canned TVMaze responses, so they don't need a network connection. They cover the home schedule, search, season switching, favourites, error and retry states, and the 404 page. Pure helpers such as the schedule merging and year ranges have their own unit tests.
+
+CI runs formatting, lint, type check, tests and a build on every pull request and every push to `master`.
+
+## Deploying
+
+The app is a static site. On Vercel, import the repository and keep the detected Vite settings. `vercel.json` sends every path to `index.html`, so links such as `/shows/123` work when opened directly.
+
+## Project layout
+
+```
+src/
+  api/         TVMaze client, query definitions and schedule merging
+  components/  Header, episode cards, skeletons and other shared pieces
+  pages/       One component per route
+  stores/      Favourites (Zustand, persisted)
+  lib/         Text helpers
+  test/        Test setup, fixtures and a render helper
+```

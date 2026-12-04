@@ -22,8 +22,12 @@ const Header = () => {
   };
 
   // Hidden at zero: an empty badge adds noise without telling anyone anything.
+  // The number is hidden from screen readers, which hear "Favourites, 2 saved" instead.
   const countBadge = favouriteCount > 0 && (
-    <span className="inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent">
+    <span
+      aria-hidden="true"
+      className="inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent"
+    >
       {favouriteCount}
     </span>
   );
@@ -78,6 +82,7 @@ const Header = () => {
           <NavLink to="/favourites" className={navLinkClass}>
             <HeartIcon size={18} />
             Favourites
+            <span className="sr-only">, {favouriteCount} saved</span>
             {countBadge}
           </NavLink>
         </nav>
