@@ -20,7 +20,20 @@ export const useFavourites = create<FavouritesState>()(
         set(({ favourites }) => ({
           favourites: favourites.some((favourite) => favourite.id === episode.id)
             ? favourites.filter((favourite) => favourite.id !== episode.id)
-            : [...favourites, { ...episode, show: { id: show.id, name: show.name } }],
+            : [
+                ...favourites,
+                {
+                  id: episode.id,
+                  name: episode.name,
+                  season: episode.season,
+                  number: episode.number,
+                  airdate: episode.airdate,
+                  runtime: episode.runtime,
+                  summary: episode.summary,
+                  image: episode.image,
+                  show: { id: show.id, name: show.name },
+                },
+              ],
         })),
     }),
     { name: 'episodic-favourites', version: 1 },

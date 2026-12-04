@@ -8,9 +8,12 @@ export interface TvmazeImage {
 export interface Show {
   id: number;
   name: string;
+  /** TVMaze's show type, such as "Scripted", "Reality", "News" or "Talk Show". */
+  type: string;
   genres: string[];
   premiered: string | null;
   ended: string | null;
+  status: string;
   summary: string | null;
   image: TvmazeImage | null;
   rating: { average: number | null };
