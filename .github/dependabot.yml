@@ -12,6 +12,13 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
       # Major updates can need code changes, so each one gets its own PR.
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 yet: its latest
+      # release accepts TypeScript up to 6.0, so npm refuses to install 7.
+      # Remove this once typescript-eslint supports TypeScript 7.
+      # TypeScript 6 patch updates still come through.
+      - dependency-name: typescript
+        versions: ['>=7']
 
   - package-ecosystem: github-actions
     directory: /
