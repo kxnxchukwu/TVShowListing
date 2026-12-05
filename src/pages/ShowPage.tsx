@@ -9,7 +9,7 @@ import { ImageIcon, TvIcon } from '../components/icons';
 import NotFoundPage from './NotFoundPage';
 import { showQuery } from '../api/queries';
 import { ApiError } from '../api/tvmaze';
-import { stripHtml, yearRange } from '../lib/text';
+import { seasonName, stripHtml, yearRange } from '../lib/text';
 
 /** Past this many seasons, buttons take up too much room, so a dropdown is used instead. */
 const MAX_SEASON_BUTTONS = 10;
@@ -56,7 +56,7 @@ const SeasonButtons = ({ seasons, selected, onSelect }: SeasonButtonsProps) => {
           onClick={() => onSelect(number)}
           className={seasonButtonClass(number === selected)}
         >
-          Season {number}
+          {seasonName(number)}
         </button>
       ))}
     </div>
@@ -166,7 +166,7 @@ const ShowPage = () => {
                 value={String(season)}
                 options={seasons.map((number) => ({
                   value: String(number),
-                  label: `Season ${number}`,
+                  label: seasonName(number),
                 }))}
                 onChange={(value) => selectSeason(Number(value))}
               />

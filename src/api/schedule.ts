@@ -6,6 +6,8 @@ export interface ScheduleRegion {
   /** Used in the URL, as in "/?country=us". */
   id: string;
   name: string;
+  /** The name as it reads mid-sentence, where it differs: "the United States". */
+  nameInSentence?: string;
   /** TVMaze country codes whose schedules are merged into one list. */
   countries: readonly string[];
   /** The zone that decides what "today" is and how air times are shown. */
@@ -20,6 +22,7 @@ export const SCHEDULE_REGIONS: readonly ScheduleRegion[] = [
   {
     id: 'uk',
     name: 'UK and Ireland',
+    nameInSentence: 'the UK and Ireland',
     // Both countries share a time zone, so their air times fit in one list.
     countries: ['GB', 'IE'],
     timeZone: 'Europe/London',
@@ -28,6 +31,7 @@ export const SCHEDULE_REGIONS: readonly ScheduleRegion[] = [
   {
     id: 'us',
     name: 'United States',
+    nameInSentence: 'the United States',
     countries: ['US'],
     timeZone: 'America/New_York',
     timeZoneName: 'Eastern time',
@@ -58,6 +62,9 @@ export const SCHEDULE_REGIONS: readonly ScheduleRegion[] = [
 ];
 
 export const DEFAULT_REGION = SCHEDULE_REGIONS[0] as ScheduleRegion;
+
+/** "the United States" or "Japan", for use in a sentence. */
+export const regionInSentence = (region: ScheduleRegion) => region.nameInSentence ?? region.name;
 
 export const findRegion = (id: string | null | undefined) =>
   SCHEDULE_REGIONS.find((region) => region.id === id);

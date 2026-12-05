@@ -5,9 +5,21 @@ export function stripHtml(html: string | null): string {
   return doc.body.textContent?.trim() ?? '';
 }
 
-/** "S1 · E3", or "S1 · Special" for episodes TVMaze doesn't number. */
+/** Daily shows such as soaps and quizzes number their seasons by year: 2026, not 42. */
+export const isYearSeason = (season: number) => season >= 1900;
+
+/** "Season 3", or just "2026" for a season named after its year. */
+export function seasonName(season: number): string {
+  return isYearSeason(season) ? String(season) : `Season ${season}`;
+}
+
+/**
+ * "S1 · E3", "S1 · Special" for episodes TVMaze doesn't number, or
+ * "2026 · E182" for a season named after its year.
+ */
 export function episodeLabel(season: number, number: number | null): string {
-  return `S${season} · ${number === null ? 'Special' : `E${number}`}`;
+  const seasonPart = isYearSeason(season) ? String(season) : `S${season}`;
+  return `${seasonPart} · ${number === null ? 'Special' : `E${number}`}`;
 }
 
 /**

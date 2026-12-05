@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("home page lists today's schedule without news", async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle('Episodic: on TV today in UK and Ireland');
+  await expect(page).toHaveTitle('Episodic: on TV today in the UK and Ireland');
   await expect(page.getByRole('heading', { name: 'Identity Crisis' })).toBeVisible();
   await expect(page.getByText('Tonight’s Headlines')).toHaveCount(0);
 });
