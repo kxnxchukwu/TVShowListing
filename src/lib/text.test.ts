@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { episodeLabel, stripHtml, yearRange } from './text';
+import { episodeLabel, seasonName, stripHtml, yearRange } from './text';
 
 describe('stripHtml', () => {
   it('returns the text of an HTML summary', () => {
@@ -22,6 +22,18 @@ describe('episodeLabel', () => {
 
   it('labels an unnumbered episode as a special', () => {
     expect(episodeLabel(3, null)).toBe('S3 · Special');
+  });
+
+  it('shows a season named after its year as the year', () => {
+    expect(episodeLabel(2026, 182)).toBe('2026 · E182');
+    expect(episodeLabel(2026, null)).toBe('2026 · Special');
+  });
+});
+
+describe('seasonName', () => {
+  it('names numbered seasons and year seasons', () => {
+    expect(seasonName(3)).toBe('Season 3');
+    expect(seasonName(2026)).toBe('2026');
   });
 });
 

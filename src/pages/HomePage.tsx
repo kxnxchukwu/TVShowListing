@@ -5,7 +5,13 @@ import SelectField from '../components/SelectField';
 import StatusMessage from '../components/StatusMessage';
 import { EpisodeGridSkeleton } from '../components/Skeletons';
 import { TvIcon } from '../components/icons';
-import { DEFAULT_REGION, SCHEDULE_REGIONS, findRegion, useSchedule } from '../api/schedule';
+import {
+  DEFAULT_REGION,
+  SCHEDULE_REGIONS,
+  findRegion,
+  regionInSentence,
+  useSchedule,
+} from '../api/schedule';
 import { usePreferences } from '../stores/preferences';
 import { formatCalendarDate, formatClockTime, useCalendarDate } from '../lib/time';
 
@@ -18,6 +24,7 @@ const HomePage = () => {
   // A shared link's country wins, then the last one picked here, then the UK.
   const region =
     findRegion(searchParams.get('country')) ?? findRegion(savedRegionId) ?? DEFAULT_REGION;
+  const regionName = regionInSentence(region);
   const date = useCalendarDate(region.timeZone);
   const { data: schedule, isPending, isError, refetch } = useSchedule(region, date);
 
@@ -28,7 +35,7 @@ const HomePage = () => {
 
   return (
     <>
-      <title>{`Episodic: on TV today in ${region.name}`}</title>
+      <title>{`Episodic: on TV today in ${regionName}`}</title>
       <PageHeading
         aside={
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -63,8 +70,8 @@ const HomePage = () => {
           title="Nothing on today"
           message={
             region.limitedListings
-              ? `TVMaze only lists a few shows a day in ${region.name}, and none of them are on today. Try another country, or search for a show instead.`
-              : `No series or entertainment shows are scheduled in ${region.name} today. Try searching for a show instead.`
+              ? `TVMaze only lists a few shows a day in ${regionName}, and none of them are on today. Try another country, or search for a show instead.`
+              : `No series or entertainment shows are scheduled in ${regionName} today. Try searching for a show instead.`
           }
         />
       ) : (

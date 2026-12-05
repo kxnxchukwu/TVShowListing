@@ -46,6 +46,7 @@ describe('home page', () => {
     expect(await screen.findByText('The Star Beast')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('uk');
     expect(screen.getByText('Friday 4 December · UK time')).toBeInTheDocument();
+    expect(document.title).toBe('Episodic: on TV today in the UK and Ireland');
     expect(screen.getByRole('link', { name: 'Doctor Who' })).toHaveAttribute(
       'href',
       `/shows/${drama.id}`,
@@ -72,6 +73,7 @@ describe('home page', () => {
 
     expect(await screen.findByText('Prime Time')).toBeInTheDocument();
     expect(screen.getByText('Friday 4 December · Eastern time')).toBeInTheDocument();
+    expect(document.title).toBe('Episodic: on TV today in the United States');
     expect(episodeTitles()).toEqual(['Prime Time', 'After Hours']);
     expect(screen.getByText(/^20:00 · /)).toBeInTheDocument();
     expect(screen.getByText(/^02:00 · /)).toBeInTheDocument();
@@ -204,6 +206,25 @@ describe('show page', () => {
 
     await user.selectOptions(select, '11');
     expect(episodeTitles()).toEqual(['Series 11 opener']);
+  });
+
+  it('names seasons after their year for daily shows', async () => {
+    const show = makeShow({ name: 'The Price is Right', status: 'Running', ended: null });
+    mockTvmaze({
+      [`/shows/${show.id}?embed=episodes`]: withEpisodes(show, [
+        makeEpisode({ season: 2025, number: 190, name: 'Last of 2025' }),
+        makeEpisode({ season: 2026, number: 182, name: 'Fri, Dec 4, 2026' }),
+      ]),
+    });
+
+    renderApp(`/shows/${show.id}`);
+
+    expect(await screen.findByRole('button', { name: '2026' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: '2025' })).toBeInTheDocument();
+    expect(screen.getByText('2026 · E182 · 30 min')).toBeInTheDocument();
   });
 
   it('shows "Page not found" for a show TVMaze does not have', async () => {
