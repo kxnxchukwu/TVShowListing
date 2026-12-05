@@ -63,6 +63,8 @@ npm run test:e2e
 
 CI runs formatting, lint, type check, unit tests and a build, and the Playwright tests as a separate job, on every pull request and every push to `master`.
 
+Dependabot checks for package and GitHub Actions updates once a month. Minor and patch updates come together in one PR, and each major update gets its own, so CI checks every update before it's merged.
+
 ## Deploying
 
 The app is a static site. On Vercel, import the repository and keep the detected Vite settings. `vercel.json` sends every path to `index.html`, so links such as `/shows/123` work when opened directly.
