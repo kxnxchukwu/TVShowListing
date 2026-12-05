@@ -4,7 +4,8 @@ import { useParams, useSearchParams } from 'react-router';
 import EpisodeList from '../components/EpisodeList';
 import StatusMessage from '../components/StatusMessage';
 import { ShowPageSkeleton } from '../components/Skeletons';
-import { ChevronDownIcon, ImageIcon, TvIcon } from '../components/icons';
+import SelectField from '../components/SelectField';
+import { ImageIcon, TvIcon } from '../components/icons';
 import NotFoundPage from './NotFoundPage';
 import { showQuery } from '../api/queries';
 import { ApiError } from '../api/tvmaze';
@@ -159,27 +160,16 @@ const ShowPage = () => {
         <>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 sm:mt-10">
             {seasons.length > MAX_SEASON_BUTTONS ? (
-              <div className="relative">
-                <label htmlFor="season-select" className="sr-only">
-                  Season
-                </label>
-                <select
-                  id="season-select"
-                  value={season}
-                  onChange={(event) => selectSeason(Number(event.target.value))}
-                  className="min-h-11 cursor-pointer appearance-none rounded-full border border-line-strong bg-surface pr-11 pl-4.5 text-sm font-semibold text-ink"
-                >
-                  {seasons.map((number) => (
-                    <option key={number} value={number}>
-                      Season {number}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDownIcon
-                  size={18}
-                  className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
-                />
-              </div>
+              <SelectField
+                id="season-select"
+                label="Season"
+                value={String(season)}
+                options={seasons.map((number) => ({
+                  value: String(number),
+                  label: `Season ${number}`,
+                }))}
+                onChange={(value) => selectSeason(Number(value))}
+              />
             ) : (
               <SeasonButtons seasons={seasons} selected={season} onSelect={selectSeason} />
             )}

@@ -35,12 +35,13 @@ export function makeEpisode(overrides: Partial<Episode> = {}): Episode {
   };
 }
 
+/** An episode from the schedule, airing at `airstamp`, such as "2026-12-04T20:00:00+00:00". */
 export function makeScheduled(
-  airtime: string,
+  airstamp: string,
   show: Show,
   overrides: Partial<Episode> = {},
 ): ScheduledEpisode {
-  return { ...makeEpisode(overrides), airtime, show };
+  return { ...makeEpisode(overrides), airtime: airstamp.slice(11, 16), airstamp, show };
 }
 
 export function withEpisodes(show: Show, episodes: Episode[]): ShowWithEpisodes {

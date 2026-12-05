@@ -8,9 +8,28 @@ test.beforeEach(async ({ page }) => {
 test("home page lists today's schedule without news", async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle('Episodic: on TV today');
+  await expect(page).toHaveTitle('Episodic: on TV today in UK and Ireland');
   await expect(page.getByRole('heading', { name: 'Identity Crisis' })).toBeVisible();
   await expect(page.getByText('Tonight’s Headlines')).toHaveCount(0);
+});
+
+test('a chosen country is shown in its own time and remembered', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Country' }).selectOption('us');
+
+  await expect(page).toHaveURL('/?country=us');
+  await expect(page.getByText(/· Eastern time$/)).toBeVisible();
+  // Sorted by when they air: 02:00 is the end of the evening, not the start.
+  await expect(page.locator('main h3')).toHaveText(['Prime Time', 'After Midnight']);
+  await expect(page.getByText(/^20:00 · /)).toBeVisible();
+
+  // Coming back to the home page without a country opens on the last one picked.
+  await page.goto('/');
+  await expect(page.getByRole('combobox', { name: 'Country' })).toHaveValue('us');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
 });
 
 test('search finds a show and opens it', async ({ page }) => {
@@ -69,7 +88,7 @@ test('an unknown address shows "Page not found"', async ({ page }) => {
 });
 
 test('a failed request shows an error with a retry button', async ({ page }) => {
-  await page.route('https://api.tvmaze.com/schedule?country=GB', (route) =>
+  await page.route('https://api.tvmaze.com/schedule?country=GB&date=*', (route) =>
     route.fulfill({ status: 500, body: 'Error' }),
   );
   await page.goto('/');

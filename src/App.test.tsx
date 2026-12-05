@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from './test/renderApp';
+import { usePreferences } from './stores/preferences';
 import {
   httpError,
   makeEpisode,
@@ -13,21 +14,38 @@ import {
 const episodeTitles = () =>
   screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
 
+// 22:00 on Friday 4 December in London: already Saturday in Sydney.
+const FRIDAY_NIGHT = new Date('2026-12-04T22:00:00Z');
+const UK = {
+  GB: '/schedule?country=GB&date=2026-12-04',
+  IE: '/schedule?country=IE&date=2026-12-04',
+};
+
 describe('home page', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(FRIDAY_NIGHT);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("lists today's UK and Ireland schedule without news", async () => {
     const drama = makeShow({ name: 'Doctor Who' });
     const news = makeShow({ name: 'BBC News', type: 'News' });
     mockTvmaze({
-      '/schedule?country=GB': [
-        makeScheduled('18:00', news, { name: 'Six O’Clock News' }),
-        makeScheduled('19:00', drama, { name: 'The Star Beast' }),
+      [UK.GB]: [
+        makeScheduled('2026-12-04T18:00:00+00:00', news, { name: 'Six O’Clock News' }),
+        makeScheduled('2026-12-04T19:00:00+00:00', drama, { name: 'The Star Beast' }),
       ],
-      '/schedule?country=IE': [],
+      [UK.IE]: [],
     });
 
     renderApp('/');
 
     expect(await screen.findByText('The Star Beast')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('uk');
+    expect(screen.getByText('Friday 4 December · UK time')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Doctor Who' })).toHaveAttribute(
       'href',
       `/shows/${drama.id}`,
@@ -36,13 +54,61 @@ describe('home page', () => {
     expect(screen.queryByText('Six O’Clock News')).not.toBeInTheDocument();
   });
 
+  it("shows another country's schedule in its own time, and remembers the choice", async () => {
+    const show = makeShow({ name: 'Late Night' });
+    const fetchMock = mockTvmaze({
+      [UK.GB]: [],
+      [UK.IE]: [],
+      '/schedule?country=US&date=2026-12-04': [
+        // 02:00 Saturday in New York, still part of Friday night's TV.
+        makeScheduled('2026-12-05T07:00:00+00:00', show, { name: 'After Hours' }),
+        makeScheduled('2026-12-05T01:00:00+00:00', show, { name: 'Prime Time', number: 2 }),
+      ],
+    });
+
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Nothing on today' });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Country' }), 'us');
+
+    expect(await screen.findByText('Prime Time')).toBeInTheDocument();
+    expect(screen.getByText('Friday 4 December · Eastern time')).toBeInTheDocument();
+    expect(episodeTitles()).toEqual(['Prime Time', 'After Hours']);
+    expect(screen.getByText(/^20:00 · /)).toBeInTheDocument();
+    expect(screen.getByText(/^02:00 · /)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.tvmaze.com/schedule?country=US&date=2026-12-04',
+      expect.anything(),
+    );
+    expect(usePreferences.getState().regionId).toBe('us');
+  });
+
+  it("asks for tomorrow's date where it is already tomorrow", async () => {
+    mockTvmaze({ '/schedule?country=AU&date=2026-12-05': [] });
+    renderApp('/?country=au');
+
+    expect(await screen.findByText('Saturday 5 December · Sydney time')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Nothing on today' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/TVMaze only lists a few shows a day in Australia/),
+    ).toBeInTheDocument();
+  });
+
+  it('opens on the last country picked when the link names none', async () => {
+    usePreferences.setState({ regionId: 'jp' });
+    mockTvmaze({ '/schedule?country=JP&date=2026-12-05': [] });
+    renderApp('/');
+    expect(await screen.findByRole('combobox', { name: 'Country' })).toHaveValue('jp');
+  });
+
   it('shows an error with a retry button that loads the schedule again', async () => {
     let fail = true;
     const show = makeShow({ name: 'Taskmaster' });
     mockTvmaze({
-      '/schedule?country=GB': () =>
-        fail ? httpError(500) : [makeScheduled('21:00', show, { name: 'Heat 1' })],
-      '/schedule?country=IE': [],
+      [UK.GB]: () =>
+        fail
+          ? httpError(500)
+          : [makeScheduled('2026-12-04T21:00:00+00:00', show, { name: 'Heat 1' })],
+      [UK.IE]: [],
     });
 
     const { user } = renderApp('/');
@@ -58,7 +124,7 @@ describe('home page', () => {
   });
 
   it('says when nothing is on', async () => {
-    mockTvmaze({ '/schedule?country=GB': [], '/schedule?country=IE': [] });
+    mockTvmaze({ [UK.GB]: [], [UK.IE]: [] });
     renderApp('/');
     expect(await screen.findByRole('heading', { name: 'Nothing on today' })).toBeInTheDocument();
   });
@@ -74,8 +140,6 @@ describe('search', () => {
       summary: '<p>Failed spies.</p>',
     });
     mockTvmaze({
-      '/schedule?country=GB': [],
-      '/schedule?country=IE': [],
       '/search/shows?q=slow horses': [{ score: 1, show }],
       [`/shows/${show.id}?embed=episodes`]: withEpisodes(show, [
         makeEpisode({ season: 1, number: 1, name: 'Failure’s Contagious' }),
