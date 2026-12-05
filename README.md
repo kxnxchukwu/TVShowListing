@@ -5,8 +5,8 @@ See what's on TV today in the UK and Ireland and other countries, find any show,
 **Live: [episodic.kenechukwu.dev](https://episodic.kenechukwu.dev/)**
 
 <p>
-  <img src="docs/desktop.webp" width="70%" alt="Episodic on a desktop: the On TV today page, a grid of episode cards with show posters, air times and heart buttons">
-  <img src="docs/phone.webp" width="26%" alt="Episodic on a phone: the same page as a list of compact episode rows under a header with search">
+  <img src="docs/desktop.webp" width="70%" alt="Episodic on a desktop: the On TV today page with its country picker set to UK and Ireland, above a grid of episode cards with show posters, air times and heart buttons">
+  <img src="docs/phone.webp" width="26%" alt="Episodic on a phone: the same page, with the country picker under the heading and episodes as compact rows">
 </p>
 
 ## Features
