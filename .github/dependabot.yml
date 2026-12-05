@@ -1,0 +1,22 @@
+# Keeps dependencies up to date: once a month, Dependabot opens grouped
+# update PRs, and CI checks each one before it's merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # Minor and patch updates shouldn't break anything, so they come as one PR.
+      minor-and-patch:
+        update-types: [minor, patch]
+      # Major updates can need code changes, so each one gets its own PR.
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
